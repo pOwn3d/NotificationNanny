@@ -60,7 +60,6 @@ final class AppCoordinator: NSObject, ObservableObject, NSApplicationDelegate, N
             // Request once so test notifications can avoid the osascript fallback when allowed.
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
-        Task { @MainActor [weak self] in self?.autoEnableLoginItemIfNeeded() }
         setupStatusItem()
         observePermission()
         observeColorPanelActivation()
@@ -318,15 +317,5 @@ final class AppCoordinator: NSObject, ObservableObject, NSApplicationDelegate, N
     func applicationWillTerminate(_ notification: Notification) {
         settings.flushPendingSaves()
         repositioner.prepareForQuit()
-    }
-
-    private func autoEnableLoginItemIfNeeded() {
-        guard ProcessInfo.processInfo.environment["NN_E2E_DIRECTORY"] == nil else { return }
-        let key = "didAutoEnableLoginItem"
-        let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: key) else { return }
-        guard Bundle.main.bundlePath.hasPrefix("/Applications/") else { return }
-        launchAtLogin.setEnabled(true)
-        defaults.set(true, forKey: key)
     }
 }

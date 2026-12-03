@@ -51,6 +51,8 @@ done
 # SIGN_IDENTITY and SIGN_KEYCHAIN select release signing; DEV_SIGNING selects the development
 # identity.
 # Without either, use an ad hoc signature for CI checks.
+# The hardened runtime keeps other processes from injecting code that would inherit the app's
+# Accessibility and Screen Recording grants.
 IDENTITY="${SIGN_IDENTITY:--}"
 KEYCHAIN_ARGS=()
 if [[ "${DEV_SIGNING:-}" == 1 ]]; then
@@ -60,6 +62,6 @@ if [[ "${DEV_SIGNING:-}" == 1 ]]; then
     IDENTITY="$(cat "${ROOT}/build/dev-signing/identity")"
 fi
 [[ -n "${SIGN_KEYCHAIN:-}" ]] && KEYCHAIN_ARGS=(--keychain "${SIGN_KEYCHAIN}")
-codesign --force --deep --sign "${IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} \
+codesign --force --deep --options runtime --sign "${IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} \
     --entitlements "${ROOT}/Resources/NotificationNanny.entitlements" \
     "${APP_DIR}"
