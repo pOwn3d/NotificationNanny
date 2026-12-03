@@ -80,6 +80,20 @@ package final class NotificationRepositioner: ObservableObject {
         return takeover
     }()
 
+    /// The bar above the Dock; see NotificationBarController.
+    private lazy var notificationBar: NotificationBarController = {
+        let bar = NotificationBarController()
+        bar.options = { [weak self] in
+            guard let self, let s = self.settings, s.notificationBar, s.isActive,
+                  !self.isPausedByEnvironment() else { return nil }
+            return NotificationBarOptions(displayKey: s.notificationBarDisplayKey, side: s.notificationBarSide,
+                                          redact: s.redactBannerContent)
+        }
+        bar.onClose = { [weak self] item in self?.closeBarBanner(item) }
+        bar.onOpen = { [weak self] item in self?.openBarBanner(item) ?? false }
+        return bar
+    }()
+
     private var customNotificationCenterEnabled: Bool {
         guard let settings else { return false }
         return settings.customNotificationCenter && settings.isActive
@@ -183,6 +197,8 @@ package final class NotificationRepositioner: ObservableObject {
                 self?.checkPermissionStillGranted()
                 self?.checkObserverAttachment(reason: "watchdog")
                 self?.checkPauseLifted()
+                // Neither a pause nor a Dock that changes size raises an event.
+                self?.notificationBar.refresh()
             }
         }
         timer.tolerance = 0.5
@@ -517,6 +533,9 @@ package final class NotificationRepositioner: ObservableObject {
     /// Per frame bursts multiply synchronous AX traffic and stall dragging.
     private func applySettingsChange() {
         panelTakeover.settingsChanged(enabled: customNotificationCenterEnabled)
+        // Turned off: forget the text it held.
+        if settings?.notificationBar == false { notificationBar.store.dismissAll() }
+        notificationBar.refresh()
         if let settings, !settings.isActive {
             customBannerManager.dismissAll()
             overlayContent.removeAll()
@@ -642,6 +661,7 @@ package final class NotificationRepositioner: ObservableObject {
         sweepBanners = [:]
         defer { sweepBanners = nil }
         playSounds(in: windows)
+        collectForBar(windows)
         if !dismissTimers.armedIDs.isEmpty || !closedBannerIDs.isEmpty || !expiredBannerIDs.isEmpty
             || !unreadableBannerSweeps.isEmpty
             || !bannerFirstSeen.isEmpty || !stackPresses.isEmpty {
@@ -693,6 +713,42 @@ package final class NotificationRepositioner: ObservableObject {
             }
         }
         sounds.sweep(up, soundFor: settings.notificationSound(for:))
+    }
+
+    /// Hand the banners that are up to the bar; the panel's history isn't new.
+    private func collectForBar(_ windows: [AXUIElement]) {
+        guard let settings, settings.notificationBar, settings.isActive else { return }
+        for window in windows where !isNCPanelOpen(window) {
+            for ref in banners(in: window) {
+                guard let id = ref.id,
+                      let content = extractBannerContent(from: ref.element,
+                                                         knownAppName: appName(ofBanner: id, ref.element))
+                else { continue }
+                notificationBar.store.receive(bannerID: id, content: content,
+                                              isCollapsedStack: ref.isCollapsedStack)
+            }
+        }
+    }
+
+    /// Close the banner too if it is still up. A stack's only Close action clears the whole
+    /// stack, so a stack is left alone.
+    private func closeBarBanner(_ item: NotificationBarItem) {
+        guard !item.isCollapsedStack, bannerElement(id: item.bannerID) != nil else { return }
+        _ = closeBanner(id: item.bannerID, reason: "Closed from the bar")
+    }
+
+    private func openBarBanner(_ item: NotificationBarItem) -> Bool {
+        // Pressing a banner still up opens what it is about; afterwards only its app can be opened.
+        var pressed = false
+        if !item.isCollapsedStack, let banner = bannerElement(id: item.bannerID) {
+            pressed = AXUIElementPerformAction(banner, kAXPressAction as CFString) == .success
+        }
+        let running = NSWorkspace.shared.runningApplications.first { $0.localizedName == item.content.appName }
+        if let url = running?.bundleURL {
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+            return true
+        }
+        return pressed
     }
 
     private struct BannerRef {
@@ -1334,6 +1390,8 @@ package final class NotificationRepositioner: ObservableObject {
             let context = recentDisplayEventDescription().map { ", \($0)" } ?? ""
             logger.log("Readiness gate exhausted after 3 retries — proceeding as non-banner (window subrole: \(subrole)\(context))", tag: "Banner")
         }
+
+        if testGroupID == nil { collectForBar([window]) }
 
         log.debug("repositionWindow: computing base target (stackIndex=0)")
         guard let baseInfo = targetOrigin(for: window, stackIndex: 0), let settings else {

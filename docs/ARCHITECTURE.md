@@ -774,6 +774,10 @@ sequenceDiagram
 - **Hover:** our windows never belong to the active app, where neither `onHover` nor tracking areas report; `activeHover` (`ActiveHover.swift`) reads the pointer position.
 - **Testing:** `scripts/panel-lab/app.sh` drives a debug build step by step, with only the Lab apps listed and every setting it touches restored and checked; `compare.sh` puts the real panel and ours side by side in both appearances.
 
+### 10. Notification bar (`NotificationBarController`)
+
+Each sweep hands the banners that are up to `NotificationBarStore`, which keeps them in memory, newest first, until they are closed from the bar. Notification text is never written to disk. A banner closed from the bar while still up is closed too; Notification Center's history is left alone, and notifications that never show a banner are not seen.
+
 ### Coding Conventions
 
 - Match the surrounding code: `@MainActor` throughout, Combine `@Published` for

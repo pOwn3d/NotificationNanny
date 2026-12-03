@@ -39,6 +39,9 @@ struct BackupCompletenessTests {
         s.customNotificationCenterScale = 1.2
         s.customNotificationCenterSide = .left
         s.customNotificationCenterDisplayID = 77
+        s.notificationBar = true
+        s.notificationBarDisplayKey = "SCREEN-UUID-C"
+        s.notificationBarSide = .right
         s.customNotificationCenterTopOffset = 20
         s.customNotificationCenterXOffset = 40
         s.customNotificationCenterOwnBackground = true

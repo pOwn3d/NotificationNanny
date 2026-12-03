@@ -8,7 +8,7 @@ package struct SettingsView: View {
     @EnvironmentObject var launchAtLogin: LaunchAtLogin
     @ObservedObject private var loc = LocalizationManager.shared
 
-    enum NavTab: Hashable { case position, presets, general, banner, notificationCenter, sounds, help, debug }
+    enum NavTab: Hashable { case position, presets, general, banner, notificationCenter, bar, sounds, help, debug }
 
     @State private var activeTab: NavTab = .position
     @State private var newerVersion: String? = nil
@@ -58,6 +58,7 @@ package struct SettingsView: View {
                     sidebarItem("Position",   systemImage: "rectangle.inset.topright.filled", tab: .position)
                     sidebarItem("Banner",     systemImage: "paintpalette",            tab: .banner)
                     sidebarItem("Notification Center", systemImage: "rectangle.rightthird.inset.filled", tab: .notificationCenter)
+                    sidebarItem("Notification Bar", systemImage: "dock.rectangle",   tab: .bar)
                     // Hidden for now: Sounds needs further testing before release.
                     // sidebarItem("Sounds",     systemImage: "speaker.wave.2",          tab: .sounds)
                     sidebarItem("Presets",    systemImage: "rectangle.stack",         tab: .presets)
@@ -136,6 +137,7 @@ package struct SettingsView: View {
                         case .position:   PositionTabView()
                         case .banner:     BannerTabView()
                         case .notificationCenter: NotificationCenterTabView()
+                        case .bar:          BarTabView()
                         case .sounds:     SoundsTabView()
                         case .presets:    PresetsTabView()
                         case .general:    GeneralTabView()

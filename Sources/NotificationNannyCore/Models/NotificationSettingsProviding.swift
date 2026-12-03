@@ -16,6 +16,9 @@ package protocol NotificationSettingsProviding: AnyObject {
     var customNotificationCenterScale: Double { get }
     var customNotificationCenterSide: NCPanelSide { get }
     var customNotificationCenterDisplayID: CGDirectDisplayID { get }
+    var notificationBar: Bool { get }
+    var notificationBarDisplayKey: String { get }
+    var notificationBarSide: NCPanelSide { get }
     var customNotificationCenterTopOffset: Double { get }
     var customNotificationCenterXOffset: Double { get }
     var customNotificationCenterOwnBackground: Bool { get }

@@ -277,3 +277,10 @@
 "Hide the native panel completely" = "Natives Panel vollständig verbergen";
 "Turn this on if the native Notification Center briefly flashes before yours appears. NotificationNanny then covers that spot with a picture of your screen while it opens, which needs Screen Recording." = "Schalte das ein, wenn die native Mitteilungszentrale kurz aufblitzt, bevor deine erscheint. NotificationNanny deckt die Stelle dann beim Öffnen mit einem Bild deines Bildschirms ab. Dafür braucht es die Bildschirmaufnahme.";
 "Allow Screen Recording" = "Bildschirmaufnahme erlauben";
+
+/* Notification bar */
+"Notification Bar" = "Mitteilungsleiste";
+"Show a notification bar above the Dock" = "Mitteilungsleiste über dem Dock anzeigen";
+"Banners you receive stay in the bar until you close them. Closing one here doesn't clear it from macOS Notification Center. Notifications that show no banner aren't listed, and the bar empties when NotificationNanny quits." = "Eingehende Banner bleiben in der Leiste, bis du sie schließt. Hier geschlossene bleiben in der Mitteilungszentrale von macOS. Mitteilungen ohne Banner werden nicht aufgeführt, und die Leiste wird beim Beenden von NotificationNanny geleert.";
+"Main display" = "Hauptbildschirm";
+"Close" = "Schließen";

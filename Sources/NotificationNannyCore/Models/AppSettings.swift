@@ -29,6 +29,9 @@ package final class AppSettings: ObservableObject {
         static let customNotificationCenterScale = "customNotificationCenterScale"
         static let customNotificationCenterSide = "customNotificationCenterSide"
         static let customNotificationCenterDisplayID = "customNotificationCenterDisplayID"
+        static let notificationBar = "notificationBar"
+        static let notificationBarDisplayKey = "notificationBarDisplayKey"
+        static let notificationBarSide = "notificationBarSide"
         static let customNotificationCenterTopOffset = "customNotificationCenterTopOffset"
         static let customNotificationCenterXOffset = "customNotificationCenterXOffset"
         static let customNotificationCenterOwnBackground = "customNotificationCenterOwnBackground"
@@ -151,6 +154,20 @@ package final class AppSettings: ObservableObject {
     /// The display it opens on; 0 for the one whose clock was clicked, as macOS does.
     @Published package var customNotificationCenterDisplayID: CGDirectDisplayID {
         didSet { defaults.set(Int(customNotificationCenterDisplayID), forKey: Key.customNotificationCenterDisplayID) }
+    }
+
+    /// Keeps the notifications received as banners in a bar above the Dock.
+    @Published package var notificationBar: Bool {
+        didSet { defaults.set(notificationBar, forKey: Key.notificationBar) }
+    }
+
+    /// Stable key of the display the bar is on; empty for the main one.
+    @Published package var notificationBarDisplayKey: String {
+        didSet { defaults.set(notificationBarDisplayKey, forKey: Key.notificationBarDisplayKey) }
+    }
+
+    @Published package var notificationBarSide: NCPanelSide {
+        didSet { defaults.set(notificationBarSide.rawValue, forKey: Key.notificationBarSide) }
     }
 
     /// How much lower than the system's it starts, in points.
@@ -459,6 +476,10 @@ package final class AppSettings: ObservableObject {
             .flatMap(NCPanelSide.init(rawValue:)) ?? .right
         self.customNotificationCenterDisplayID = CGDirectDisplayID(defaults.integer(forKey: Key.customNotificationCenterDisplayID))
         self.customNotificationCenterTopOffset = defaults.double(forKey: Key.customNotificationCenterTopOffset)
+        self.notificationBar = defaults.bool(forKey: Key.notificationBar)
+        self.notificationBarDisplayKey = defaults.string(forKey: Key.notificationBarDisplayKey) ?? ""
+        self.notificationBarSide = defaults.string(forKey: Key.notificationBarSide)
+            .flatMap(NCPanelSide.init(rawValue:)) ?? .center
         self.customNotificationCenterXOffset = defaults.double(forKey: Key.customNotificationCenterXOffset)
         self.customNotificationCenterOwnBackground = defaults.bool(forKey: Key.customNotificationCenterOwnBackground)
         self.customNotificationCenterTint = Self.loadTint(Key.customNotificationCenterTint, from: defaults)
@@ -787,6 +808,10 @@ package final class AppSettings: ObservableObject {
         var customNotificationCenterScale: Double?
         var customNotificationCenterSide: NCPanelSide?
         var customNotificationCenterDisplayID: CGDirectDisplayID?
+        /// Optional: backups from before the bar import with it off.
+        var notificationBar: Bool?
+        var notificationBarDisplayKey: String?
+        var notificationBarSide: NCPanelSide?
         var customNotificationCenterTopOffset: Double?
         var customNotificationCenterXOffset: Double?
         var customNotificationCenterOwnBackground: Bool?
@@ -834,6 +859,9 @@ package final class AppSettings: ObservableObject {
             customNotificationCenterScale: customNotificationCenterScale,
             customNotificationCenterSide: customNotificationCenterSide,
             customNotificationCenterDisplayID: customNotificationCenterDisplayID,
+            notificationBar: notificationBar,
+            notificationBarDisplayKey: notificationBarDisplayKey,
+            notificationBarSide: notificationBarSide,
             customNotificationCenterTopOffset: customNotificationCenterTopOffset,
             customNotificationCenterXOffset: customNotificationCenterXOffset,
             customNotificationCenterOwnBackground: customNotificationCenterOwnBackground,
@@ -954,6 +982,9 @@ package final class AppSettings: ObservableObject {
         customNotificationCenterScale = imported.customNotificationCenterScale ?? 1
         customNotificationCenterSide = imported.customNotificationCenterSide ?? .right
         customNotificationCenterDisplayID = imported.customNotificationCenterDisplayID ?? 0
+        notificationBar = imported.notificationBar ?? false
+        notificationBarDisplayKey = imported.notificationBarDisplayKey ?? ""
+        notificationBarSide = imported.notificationBarSide ?? .center
         customNotificationCenterTopOffset = imported.customNotificationCenterTopOffset ?? 0
         customNotificationCenterXOffset = imported.customNotificationCenterXOffset ?? 0
         customNotificationCenterOwnBackground = imported.customNotificationCenterOwnBackground ?? false

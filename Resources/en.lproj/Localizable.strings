@@ -277,3 +277,10 @@
 "Hide the native panel completely" = "Hide the native panel completely";
 "Turn this on if the native Notification Center briefly flashes before yours appears. NotificationNanny then covers that spot with a picture of your screen while it opens, which needs Screen Recording." = "Turn this on if the native Notification Center briefly flashes before yours appears. NotificationNanny then covers that spot with a picture of your screen while it opens, which needs Screen Recording.";
 "Allow Screen Recording" = "Allow Screen Recording";
+
+/* Notification bar */
+"Notification Bar" = "Notification Bar";
+"Show a notification bar above the Dock" = "Show a notification bar above the Dock";
+"Banners you receive stay in the bar until you close them. Closing one here doesn't clear it from macOS Notification Center. Notifications that show no banner aren't listed, and the bar empties when NotificationNanny quits." = "Banners you receive stay in the bar until you close them. Closing one here doesn't clear it from macOS Notification Center. Notifications that show no banner aren't listed, and the bar empties when NotificationNanny quits.";
+"Main display" = "Main display";
+"Close" = "Close";

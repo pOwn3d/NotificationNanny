@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A notification bar above the Dock, off by default, on the display of your choice: banners stay listed until you close them.
+
 ### Security
 - The app is signed with the hardened runtime, so other processes cannot inject code that inherits its permissions.
 - Release builds never write notification text to the log, whatever the environment.

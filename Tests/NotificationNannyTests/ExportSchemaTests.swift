@@ -56,6 +56,21 @@ struct ExportSchemaTests {
         #expect(restored.customNotificationCenterXOffset == 0)
     }
 
+    @Test func import_withoutTheBar_leavesItOffAndCentred() throws {
+        let backup = """
+        {"placements": {}, "targetDisplayID": 0, "autoDismissSeconds": 0, "bannerScale": 1.0,
+         "pauseWhileStreaming": false, "appGroups": [], "presets": []}
+        """.data(using: .utf8)!
+        let s = makeSettings()
+        s.notificationBar = true
+        s.notificationBarDisplayKey = "SCREEN-UUID"
+        s.notificationBarSide = .left
+        try s.importData(backup)
+        #expect(!s.notificationBar)
+        #expect(s.notificationBarDisplayKey.isEmpty)
+        #expect(s.notificationBarSide == .center)
+    }
+
     /// Ignore the retired times switch while importing the rest of a legacy backup.
     @Test func import_withOldTimesSwitch_appliesTheRest() throws {
         let backup = """
