@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NotificationBarView: View {
     @ObservedObject var store: NotificationBarStore
-    let redact: Bool
+    let redacts: (String) -> Bool
     let close: (NotificationBarItem) -> Void
     let open: (NotificationBarItem) -> Void
     let clearAll: () -> Void
@@ -12,7 +12,7 @@ struct NotificationBarView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: NotificationBarLayout.spacing) {
                     ForEach(store.items) { item in
-                        NotificationBarCard(item: item, redact: redact,
+                        NotificationBarCard(item: item, redact: redacts(item.content.appName),
                                             close: { close(item) }, open: { open(item) })
                     }
                 }

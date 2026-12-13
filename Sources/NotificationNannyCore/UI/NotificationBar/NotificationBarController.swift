@@ -7,7 +7,6 @@ struct NotificationBarOptions: Equatable {
     /// Stable key of the chosen display; empty for the main one.
     var displayKey: String
     var side: NCPanelSide
-    var redact: Bool
 }
 
 enum NotificationBarLayout {
@@ -40,12 +39,14 @@ final class NotificationBarController {
     let store = NotificationBarStore()
     /// Nil hides the bar: turned off, or paused.
     var options: () -> NotificationBarOptions? = { nil }
+    /// Whether to blur the text of an app's notifications; asked as each card is drawn.
+    var redacts: (String) -> Bool = { _ in false }
     var onClose: (NotificationBarItem) -> Void = { _ in }
     /// False when there was nothing to open, so the notification stays listed.
     var onOpen: (NotificationBarItem) -> Bool = { _ in false }
 
     private var panel: NSPanel?
-    private var shown: NotificationBarOptions?
+    private var hosting: BarHostingView<NotificationBarView>?
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -67,13 +68,18 @@ final class NotificationBarController {
             return
         }
         let panel = self.panel ?? makePanel()
-        if shown != options {
-            shown = options
-            panel.contentView = BarHostingView(rootView: NotificationBarView(
-                store: store, redact: options.redact,
-                close: { [weak self] item in self?.close(item) },
-                open: { [weak self] item in self?.open(item) },
-                clearAll: { [weak self] in self?.clearAll() }))
+        // Set on every refresh so a changed Blur Text setting is drawn; the scroll position stays.
+        let view = NotificationBarView(
+            store: store, redacts: redacts,
+            close: { [weak self] item in self?.close(item) },
+            open: { [weak self] item in self?.open(item) },
+            clearAll: { [weak self] in self?.clearAll() })
+        if let hosting {
+            hosting.rootView = view
+        } else {
+            let hosting = BarHostingView(rootView: view)
+            panel.contentView = hosting
+            self.hosting = hosting
         }
         let frame = NotificationBarLayout.frame(itemCount: store.items.count, in: screen.visibleFrame,
                                                 side: options.side)

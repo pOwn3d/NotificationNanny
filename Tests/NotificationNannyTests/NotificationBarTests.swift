@@ -59,3 +59,18 @@ struct NotificationBarTests {
         }
     }
 }
+
+@Suite("Notification bar privacy") @MainActor
+struct NotificationBarPrivacyTests {
+    /// The bar asks this per app, so a group's Blur Text setting applies to its cards.
+    @Test func aGroupCanBlurItsAppWhileOthersStayReadable() {
+        let name = "NotificationNannyTests_\(UUID().uuidString)"
+        let settings = AppSettings(defaults: UserDefaults(suiteName: name)!,
+                                   knownAppsFileURL: FileManager.default.temporaryDirectory.appendingPathComponent("\(name).json"))
+        let group = settings.addGroup(name: "Private")
+        settings.addApp("Mail", toGroup: group)
+        settings.appGroups[0].bannerRedaction = .blur
+        #expect(settings.effectiveBannerRedaction(for: "Mail"))
+        #expect(!settings.effectiveBannerRedaction(for: "Slack"))
+    }
+}

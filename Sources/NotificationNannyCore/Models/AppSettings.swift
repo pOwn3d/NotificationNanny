@@ -57,6 +57,7 @@ package final class AppSettings: ObservableObject {
         static let redactBannerContent  = "redactBannerContent"
         static let newestBannerAtBottom = "newestBannerAtBottom"
         static let settingsAppearance   = "settingsAppearance"
+        static let pruneOldNotifications = "pruneOldNotifications"
     }
 
     private static let defaultKnownAppsFileURL: URL = {
@@ -232,6 +233,10 @@ package final class AppSettings: ObservableObject {
     /// Blur title and body while retaining a visible arrival signal; requires custom rendering.
     @Published package var redactBannerContent: Bool {
         didSet { defaults.set(redactBannerContent, forKey: Key.redactBannerContent) }
+    }
+
+    @Published package var pruneOldNotifications: Bool {
+        didSet { defaults.set(pruneOldNotifications, forKey: Key.pruneOldNotifications) }
     }
 
     @Published package var autoDismissSeconds: Double {
@@ -490,6 +495,7 @@ package final class AppSettings: ObservableObject {
         self.pauseDuringFocus      = (defaults.object(forKey: Key.pauseDuringFocus) as? Bool) ?? false
         self.holdWhileAsleep       = (defaults.object(forKey: Key.holdWhileAsleep) as? Bool) ?? false
         self.redactBannerContent  = (defaults.object(forKey: Key.redactBannerContent) as? Bool) ?? false
+        self.pruneOldNotifications = (defaults.object(forKey: Key.pruneOldNotifications) as? Bool) ?? false
         self.newestBannerAtBottom = (defaults.object(forKey: Key.newestBannerAtBottom) as? Bool) ?? false
         self.autoDismissSeconds    = defaults.double(forKey: Key.autoDismiss)
         let storedScale = defaults.double(forKey: Key.bannerScale)
@@ -741,11 +747,28 @@ package final class AppSettings: ObservableObject {
         groupID.flatMap { group(by: $0) }?.bannerAnimation ?? bannerAnimation
     }
 
+    package func effectiveBannerRedaction(for appName: String?) -> Bool {
+        effectiveBannerRedaction(for: appName.flatMap { group(for: $0) })
+    }
+
+    package func effectiveBannerRedaction(forGroupID groupID: UUID?) -> Bool {
+        effectiveBannerRedaction(for: groupID.flatMap { group(by: $0) })
+    }
+
+    private func effectiveBannerRedaction(for group: AppGroup?) -> Bool {
+        switch group?.bannerRedaction {
+        case .blur: return true
+        case .clear: return false
+        case nil: return redactBannerContent
+        }
+    }
+
     package func shouldUseCustomBanner(for appName: String?) -> Bool {
         shouldUseCustomBannerImpl(
             mode: effectiveBannerMode(for: appName),
             scale: effectiveBannerScale(for: appName),
             animation: effectiveBannerAnimation(for: appName),
+            redact: effectiveBannerRedaction(for: appName),
             resolvedGroup: appName.flatMap { group(for: $0) }
         )
     }
@@ -755,17 +778,19 @@ package final class AppSettings: ObservableObject {
             mode: effectiveBannerMode(forGroupID: groupID),
             scale: effectiveBannerScale(forGroupID: groupID),
             animation: effectiveBannerAnimation(forGroupID: groupID),
+            redact: effectiveBannerRedaction(forGroupID: groupID),
             resolvedGroup: groupID.flatMap { group(by: $0) }
         )
     }
 
     private func shouldUseCustomBannerImpl(mode: BannerMode?, scale: Double,
-                                           animation: BannerAnimation, resolvedGroup: AppGroup?) -> Bool {
+                                           animation: BannerAnimation, redact: Bool,
+                                           resolvedGroup: AppGroup?) -> Bool {
         switch mode {
         case .native: return false
         case .custom: return true
         case nil:
-            if redactBannerContent { return true }
+            if redact { return true }
             if abs(scale - 1.0) > 0.001 { return true }
             if animation != .default { return true }
             if hasBannerTextColor { return true }
